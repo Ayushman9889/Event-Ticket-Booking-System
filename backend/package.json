@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "db:push": "prisma db push",
     "db:seed": "tsx src/db/seed.ts",
-    "setup": "prisma generate && prisma db push && tsx src/db/seed.ts"
+    "setup": "node -e \"require('fs').existsSync('.env')||require('fs').copyFileSync('.env.example','.env')\" && prisma generate && prisma db push && tsx src/db/seed.ts"
   },
   "keywords": [],
   "type": "commonjs",
