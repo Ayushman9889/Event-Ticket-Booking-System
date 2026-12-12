@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { hasAtMostTwoDecimals } from '../shared/money';
-import { EVENT_CATEGORIES } from './event.types';
+import { EVENT_CATEGORIES, EVENT_SORTS } from './event.types';
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -81,6 +81,7 @@ export const searchQuerySchema = listQuerySchema
       .optional(),
     minPrice: queryNumber,
     maxPrice: queryNumber,
+    sort: z.enum(EVENT_SORTS, { error: `sort must be one of: ${EVENT_SORTS.join(', ')}` }).default('date'),
   })
   .refine((q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice, {
     message: 'minPrice cannot be greater than maxPrice',

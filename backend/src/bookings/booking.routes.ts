@@ -21,6 +21,10 @@ export function bookingRoutes(bookings: BookingService, auth: AuthService): Rout
     res.json((await bookings.listForUser(req.user!.id)).map(toBookingDto));
   });
 
+  router.get('/bookings/:id', requireAuth, async (req, res) => {
+    res.json(toBookingDto(await bookings.getForUser(req.user!.id, req.params.id as string)));
+  });
+
   router.post('/bookings/:id/cancel', requireAuth, async (req, res) => {
     res.json(toBookingDto(await bookings.cancel(req.user!.id, req.params.id as string)));
   });

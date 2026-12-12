@@ -55,6 +55,9 @@ export interface EventData {
   imageUrl: string | null;
 }
 
+export const EVENT_SORTS = ['date', 'price-asc', 'price-desc', 'name'] as const;
+export type EventSort = (typeof EVENT_SORTS)[number];
+
 export interface EventFilter {
   startsAfter?: Date;
   text?: string;

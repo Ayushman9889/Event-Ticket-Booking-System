@@ -32,7 +32,7 @@ export class EventService {
       minPriceCents: query.minPrice === undefined ? undefined : toCents(query.minPrice),
       maxPriceCents: query.maxPrice === undefined ? undefined : toCents(query.maxPrice),
     };
-    return this.events.findMany(filter);
+    return this.events.findMany(filter, query.sort);
   }
 
   async get(id: string): Promise<EventRecord> {

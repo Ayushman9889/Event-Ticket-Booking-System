@@ -46,6 +46,13 @@ export class BookingService {
     return booking;
   }
 
+  /** A single booking, visible only to its owner (others get 404, not 403, to avoid leaking ids). */
+  async getForUser(userId: string, bookingId: string): Promise<BookingRecord> {
+    const booking = await this.bookings.findById(bookingId);
+    if (!booking || booking.userId !== userId) throw new NotFoundError('Booking not found');
+    return booking;
+  }
+
   listForUser(userId: string): Promise<BookingRecord[]> {
     return this.bookings.findByUser(userId);
   }

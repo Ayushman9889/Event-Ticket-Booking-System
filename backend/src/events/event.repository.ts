@@ -1,8 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
-import type { EventData, EventFilter, EventRecord } from './event.types';
+import type { EventData, EventFilter, EventRecord, EventSort } from './event.types';
 
 export interface EventRepository {
-  findMany(filter: EventFilter): Promise<EventRecord[]>;
+  findMany(filter: EventFilter, sort?: EventSort): Promise<EventRecord[]>;
   findById(id: string): Promise<EventRecord | null>;
   findByCode(code: string): Promise<EventRecord | null>;
   create(data: EventData): Promise<EventRecord>;
@@ -14,8 +14,8 @@ export interface EventRepository {
 export class PrismaEventRepository implements EventRepository {
   constructor(private readonly db: PrismaClient) {}
 
-  findMany(filter: EventFilter): Promise<EventRecord[]> {
-    return this.db.event.findMany({ where: toWhere(filter), orderBy: { startsAt: 'asc' } });
+  findMany(filter: EventFilter, sort: EventSort = 'date'): Promise<EventRecord[]> {
+    return this.db.event.findMany({ where: toWhere(filter), orderBy: ORDER_BY[sort] });
   }
 
   findById(id: string) {
@@ -42,6 +42,13 @@ export class PrismaEventRepository implements EventRepository {
     return this.db.event.update({ where: { id }, data: { seatsAvailable: { increment: seats } } });
   }
 }
+
+const ORDER_BY: Record<EventSort, Prisma.EventOrderByWithRelationInput[]> = {
+  date: [{ startsAt: 'asc' }],
+  'price-asc': [{ priceCents: 'asc' }, { startsAt: 'asc' }],
+  'price-desc': [{ priceCents: 'desc' }, { startsAt: 'asc' }],
+  name: [{ name: 'asc' }],
+};
 
 /** Translates a domain filter into a Prisma where clause. */
 function toWhere(f: EventFilter): Prisma.EventWhereInput {
