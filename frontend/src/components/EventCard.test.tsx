@@ -1,8 +1,12 @@
-import { render, screen } from '@testing-library/react';
+import { render as rtlRender, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { inDays, makeEvent } from '../test/utils';
 import { EventCard } from './EventCard';
+
+const render = (ui: ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 
 describe('EventCard', () => {
   it('shows the key event details', () => {
@@ -30,6 +34,11 @@ describe('EventCard', () => {
   it('disables the button when the event has already started', () => {
     render(<EventCard event={makeEvent({ startsAt: inDays(-1) })} onBook={vi.fn()} />);
     expect(screen.getByRole('button', { name: /started/i })).toBeDisabled();
+  });
+
+  it('links the title to the event details page', () => {
+    render(<EventCard event={makeEvent({ id: 'evt-5', name: 'Jazz Night' })} onBook={vi.fn()} />);
+    expect(screen.getByRole('link', { name: 'Jazz Night' })).toHaveAttribute('href', '/events/evt-5');
   });
 
   it('warns when only a few seats are left', () => {

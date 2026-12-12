@@ -1,64 +1,166 @@
 @import 'tailwindcss';
 
-@theme {
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --color-brand-400: #a78bfa;
-  --color-brand-500: #8b5cf6;
-  --color-brand-600: #7c3aed;
-  --animate-fade-in: fade-in 0.2s ease-out;
-  --animate-pop-in: pop-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+/* Dark mode is driven by a `.dark` class on <html> (see ThemeProvider). */
+@custom-variant dark (&:where(.dark, .dark *));
 
-  @keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-  @keyframes pop-in {
-    from { opacity: 0; transform: translateY(8px) scale(0.97); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
+/*
+ * Design tokens. A warm, paper-like palette: cream surfaces, espresso ink and
+ * a single caramel accent. Dark mode swaps to roasted charcoal with cream ink.
+ */
+:root {
+  --bg: #f5efe3;
+  --surface: #fbf8f1;
+  --surface-2: #efe7d8;
+  --ink: #1f1c17;
+  --ink-soft: #3d382f;
+  --muted: #7a7164;
+  --line: #e2d8c6;
+  --line-strong: #cfc2ab;
+  --accent: #a8682a;
+  --accent-soft: #f1e2cc;
+  --on-ink: #fbf8f1;
+  --success: #4f6b45;
+  --success-soft: #e3e9d8;
+  --danger: #a4452f;
+  --danger-soft: #f3ddd4;
+  --warning: #9a6b12;
+  --warning-soft: #f5e6bf;
+  --shadow: 0 1px 0 rgb(31 28 23 / 0.04), 0 8px 24px -12px rgb(31 28 23 / 0.18);
+}
+
+.dark {
+  --bg: #15130f;
+  --surface: #1d1a15;
+  --surface-2: #26221b;
+  --ink: #f1eadc;
+  --ink-soft: #d9d0bf;
+  --muted: #9b917f;
+  --line: #2f2a22;
+  --line-strong: #40392e;
+  --accent: #d9a35f;
+  --accent-soft: #3a2e1e;
+  --on-ink: #15130f;
+  --success: #a3bb8f;
+  --success-soft: #26301f;
+  --danger: #e08c74;
+  --danger-soft: #3a221b;
+  --warning: #e1b85a;
+  --warning-soft: #362b14;
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.2), 0 10px 30px -14px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Fraunces', ui-serif, Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-ink: var(--on-ink);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+
+  --shadow-card: var(--shadow);
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-pop-in: pop-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: none; }
 }
 
 @layer base {
   html {
+    color-scheme: light;
+  }
+  html.dark {
     color-scheme: dark;
   }
   body {
-    @apply min-h-screen bg-slate-950 font-sans text-slate-100 antialiased;
-    background-image:
-      radial-gradient(60rem 30rem at 10% -10%, rgb(139 92 246 / 0.18), transparent),
-      radial-gradient(50rem 25rem at 100% 0%, rgb(236 72 153 / 0.12), transparent);
-    background-attachment: fixed;
+    @apply min-h-screen bg-bg font-sans text-ink antialiased transition-colors duration-300;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  h1, h2, h3 {
+    @apply font-serif tracking-tight;
+    font-optical-sizing: auto;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand-400;
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+  ::selection {
+    @apply bg-accent-soft text-ink;
   }
 }
 
-/* Reusable component styles (Tailwind v4 custom utilities) */
+/* ---------- Reusable component utilities ---------- */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
-    disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition
+    active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100;
 }
 @utility btn-primary {
-  @apply btn bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-500/25
-    hover:from-violet-400 hover:to-fuchsia-400 disabled:from-slate-700 disabled:to-slate-700 disabled:shadow-none;
+  @apply btn bg-ink text-on-ink hover:bg-ink-soft;
 }
 @utility btn-secondary {
-  @apply btn border border-white/10 bg-white/5 text-slate-100 hover:bg-white/10;
+  @apply btn border border-line-strong bg-surface text-ink hover:bg-surface-2;
 }
 @utility btn-danger {
-  @apply btn bg-rose-500/90 text-white hover:bg-rose-500;
+  @apply btn bg-danger text-on-ink hover:opacity-90;
 }
 @utility btn-ghost {
-  @apply btn text-slate-300 hover:bg-white/5 hover:text-white;
+  @apply btn text-muted hover:bg-surface-2 hover:text-ink;
 }
 @utility input {
-  @apply w-full rounded-xl border border-white/10 bg-slate-900/70 px-3.5 py-2.5 text-sm text-slate-100
-    placeholder:text-slate-500 transition focus:border-brand-400 focus:ring-2 focus:ring-brand-500/30 focus:outline-none;
+  @apply w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink transition
+    placeholder:text-muted/70 focus:border-ink focus:ring-4 focus:ring-ink/5 focus:outline-none;
 }
 @utility label {
-  @apply mb-1.5 block text-xs font-semibold tracking-wide text-slate-400 uppercase;
+  @apply mb-1.5 block text-xs font-semibold tracking-wide text-muted;
 }
 @utility card {
-  @apply rounded-2xl border border-white/10 bg-slate-900/60 shadow-xl shadow-black/20 backdrop-blur;
+  @apply rounded-2xl border border-line bg-surface shadow-card;
+}
+@utility eyebrow {
+  @apply font-mono text-[11px] font-medium tracking-[0.14em] text-muted uppercase;
+}
+
+/* Ticket "perforation": a dashed line with semicircle notches at both ends. */
+@utility perforation {
+  @apply relative border-t border-dashed border-line-strong;
+  &::before,
+  &::after {
+    content: '';
+    @apply absolute top-0 size-5 -translate-y-1/2 rounded-full border border-line bg-bg;
+  }
+  &::before {
+    left: -0.7rem;
+  }
+  &::after {
+    right: -0.7rem;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
 }

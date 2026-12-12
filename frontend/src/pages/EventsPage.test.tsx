@@ -56,6 +56,15 @@ describe('EventsPage', () => {
     await waitFor(() => expect(api.searchEvents).toHaveBeenCalledWith({ maxPrice: '1000' }));
   });
 
+  it('sorts events by price', async () => {
+    renderWithProviders(<EventsPage />);
+    await screen.findByText('Rock Night');
+
+    await userEvent.selectOptions(screen.getByLabelText(/sort by/i), 'price-asc');
+
+    await waitFor(() => expect(api.searchEvents).toHaveBeenCalledWith({ sort: 'price-asc' }));
+  });
+
   it('opens the booking dialog from a card', async () => {
     renderWithProviders(<EventsPage />);
     await userEvent.click((await screen.findAllByRole('button', { name: /book now/i }))[0]!);
