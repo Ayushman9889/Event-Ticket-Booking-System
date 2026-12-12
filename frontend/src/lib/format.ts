@@ -13,6 +13,7 @@ export const formatDateTime = (iso: string) =>
   });
 
 export const formatDay = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: '2-digit' });
+export const formatWeekday = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { weekday: 'short' });
 export const formatMonth = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { month: 'short' });
 export const formatTime = (iso: string) =>
   new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });

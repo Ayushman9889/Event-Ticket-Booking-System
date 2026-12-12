@@ -54,11 +54,31 @@ export interface EventInput {
   seatsAvailable: number;
 }
 
+export type EventSort = 'date' | 'price-asc' | 'price-desc' | 'name';
+
 export interface EventSearch {
   q?: string;
+  sort?: EventSort | '';
   category?: Category | '';
   from?: string;
   to?: string;
   minPrice?: string;
   maxPrice?: string;
+}
+
+export interface SalesStats {
+  totalEvents: number;
+  upcomingEvents: number;
+  confirmedBookings: number;
+  cancelledBookings: number;
+  ticketsSold: number;
+  revenue: number;
+  topEvents: {
+    id: string;
+    name: string;
+    ticketsSold: number;
+    revenue: number;
+    seatsAvailable: number;
+    occupancy: number;
+  }[];
 }

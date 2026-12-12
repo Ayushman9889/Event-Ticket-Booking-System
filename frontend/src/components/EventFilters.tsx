@@ -1,7 +1,7 @@
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { hasActiveFilters } from '../lib/filters';
-import { CATEGORIES, type EventSearch } from '../types';
+import { CATEGORIES, type EventSearch, type EventSort } from '../types';
 import { categoryStyles } from './CategoryArt';
 
 interface EventFiltersProps {
@@ -9,36 +9,72 @@ interface EventFiltersProps {
   onChange: (value: EventSearch) => void;
 }
 
-/** Search box, category chips and an expandable panel for date/price filters. */
+const SORTS: { value: EventSort; label: string }[] = [
+  { value: 'date', label: 'Soonest first' },
+  { value: 'price-asc', label: 'Price: low to high' },
+  { value: 'price-desc', label: 'Price: high to low' },
+  { value: 'name', label: 'Name (A–Z)' },
+];
+
+/** Search box (press "/" to focus), sort, category chips and a panel for date/price filters. */
 export function EventFilters({ value, onChange }: EventFiltersProps) {
   const [showMore, setShowMore] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
   const set = (patch: Partial<EventSearch>) => onChange({ ...value, ...patch });
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement)?.closest('input, textarea, select');
+      if (e.key === '/' && !typing) {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-3 lg:flex-row">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-500" />
+          <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted" />
           <input
+            ref={searchRef}
             type="search"
             aria-label="Search events"
-            placeholder="Search by event, venue or code…"
-            className="input py-3 pl-10"
+            placeholder="Search events, venues or codes"
+            className="input h-12 rounded-full pr-12 pl-11"
             value={value.q ?? ''}
             onChange={(e) => set({ q: e.target.value })}
           />
+          <kbd className="pointer-events-none absolute top-1/2 right-4 hidden -translate-y-1/2 rounded-md border border-line-strong px-1.5 font-mono text-[11px] text-muted sm:block">
+            /
+          </kbd>
         </div>
         <div className="flex gap-2">
+          <select
+            aria-label="Sort by"
+            className="input h-12 w-auto flex-1 rounded-full pr-9 lg:flex-none"
+            value={value.sort || 'date'}
+            onChange={(e) => set({ sort: e.target.value === 'date' ? '' : (e.target.value as EventSort) })}
+          >
+            {SORTS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
           <button
             type="button"
-            className={`btn-secondary flex-1 sm:flex-none ${showMore ? 'border-violet-400/50 bg-violet-500/10' : ''}`}
+            className={`btn-secondary h-12 ${showMore ? 'border-ink' : ''}`}
             aria-expanded={showMore}
             onClick={() => setShowMore((s) => !s)}
           >
             <SlidersHorizontal className="size-4" /> Filters
           </button>
           {hasActiveFilters(value) && (
-            <button type="button" className="btn-ghost" onClick={() => onChange({})}>
+            <button type="button" className="btn-ghost h-12" onClick={() => onChange({})}>
               <RotateCcw className="size-4" /> Reset
             </button>
           )}
@@ -55,10 +91,8 @@ export function EventFilters({ value, onChange }: EventFiltersProps) {
               type="button"
               aria-pressed={active}
               onClick={() => set({ category: cat ?? '' })}
-              className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${
-                active
-                  ? 'border-transparent bg-white text-slate-900'
-                  : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+              className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
+                active ? 'border-ink bg-ink text-on-ink' : 'border-line-strong text-ink-soft hover:bg-surface-2'
               }`}
             >
               {Icon && <Icon className="size-3.5" />}
@@ -69,7 +103,7 @@ export function EventFilters({ value, onChange }: EventFiltersProps) {
       </div>
 
       {showMore && (
-        <div className="card grid animate-fade-in gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="card grid animate-fade-in gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="label" htmlFor="from">From date</label>
             <input id="from" type="date" className="input" value={value.from ?? ''} onChange={(e) => set({ from: e.target.value })} />

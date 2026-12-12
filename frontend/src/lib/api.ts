@@ -1,4 +1,4 @@
-import type { Booking, EventInput, EventSearch, TicketEvent, User } from '../types';
+import type { Booking, EventInput, EventSearch, SalesStats, TicketEvent, User } from '../types';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? '';
 const TOKEN_KEY = 'tickethub.token';
@@ -77,6 +77,7 @@ export const api = {
     request<TicketEvent[]>(`/api/events${toQuery({ includePast: opts.includePast ? 'true' : undefined })}`),
   searchEvents: (filters: EventSearch) =>
     request<TicketEvent[]>(`/api/events/search${toQuery({ ...filters })}`),
+  getEvent: (id: string) => request<TicketEvent>(`/api/events/${id}`),
   createEvent: (body: EventInput) => request<TicketEvent>('/api/events', { method: 'POST', body }),
   updateEvent: (id: string, body: Partial<EventInput>) =>
     request<TicketEvent>(`/api/events/${id}`, { method: 'PUT', body }),
@@ -86,6 +87,9 @@ export const api = {
 
   bookEvent: (id: string, tickets: number) =>
     request<Booking>(`/api/events/${id}/book`, { method: 'POST', body: { tickets } }),
+  getBooking: (id: string) => request<Booking>(`/api/bookings/${id}`),
   myBookings: () => request<Booking[]>('/api/bookings/me'),
   cancelBooking: (id: string) => request<Booking>(`/api/bookings/${id}/cancel`, { method: 'POST' }),
+
+  adminStats: () => request<SalesStats>('/api/admin/stats'),
 };

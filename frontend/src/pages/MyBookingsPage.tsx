@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarDays, CircleAlert, MapPin, Ticket, TicketX, Wallet } from 'lucide-react';
+import { CircleAlert, QrCode, TicketX } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -10,52 +10,51 @@ import { FullPageSpinner } from '../components/Spinner';
 import { api } from '../lib/api';
 import { errorMessage } from '../lib/errors';
 import { canCancel } from '../lib/eventStatus';
-import { formatDateTime, formatPrice } from '../lib/format';
+import { formatDay, formatMonth, formatPrice, formatTime } from '../lib/format';
 import type { Booking } from '../types';
 
 function StatusBadge({ booking }: { booking: Booking }) {
   if (booking.status === 'cancelled') {
-    return <span className="rounded-full bg-rose-500/15 px-2.5 py-1 text-xs font-semibold text-rose-300">Cancelled</span>;
+    return <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-xs font-semibold text-danger">Cancelled</span>;
   }
   if (new Date(booking.event.startsAt) <= new Date()) {
-    return <span className="rounded-full bg-slate-500/20 px-2.5 py-1 text-xs font-semibold text-slate-300">Attended</span>;
+    return <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-semibold text-muted">Attended</span>;
   }
-  return <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">Confirmed</span>;
+  return <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success">Confirmed</span>;
 }
 
 function BookingCard({ booking, onCancel }: { booking: Booking; onCancel: (b: Booking) => void }) {
   const muted = booking.status === 'cancelled';
   return (
-    <article
-      data-testid={`booking-${booking.id}`}
-      className={`card flex flex-col overflow-hidden sm:flex-row ${muted ? 'opacity-70' : ''}`}
-    >
-      <CategoryArt category={booking.event.category} className="h-24 sm:h-auto sm:w-40 sm:shrink-0" />
-      <div className="flex flex-1 flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+    <article data-testid={`booking-${booking.id}`} className={`card flex overflow-hidden ${muted ? 'opacity-60' : ''}`}>
+      <div className="relative w-20 shrink-0 sm:w-28">
+        <CategoryArt category={booking.event.category} className="absolute inset-0" iconClass="size-16" />
+        <div className="relative flex h-full flex-col items-center justify-center">
+          <span className="font-serif text-3xl leading-none font-medium">{formatDay(booking.event.startsAt)}</span>
+          <span className="eyebrow mt-1 text-ink">{formatMonth(booking.event.startsAt)}</span>
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col gap-4 border-l border-dashed border-line-strong p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-lg font-bold text-white">{booking.event.name}</h3>
+            <h3 className="text-xl font-medium">{booking.event.name}</h3>
             <StatusBadge booking={booking} />
           </div>
-          <p className="mt-1.5 flex items-center gap-2 text-sm text-slate-400">
-            <CalendarDays className="size-4 text-violet-400" /> {formatDateTime(booking.event.startsAt)}
+          <p className="mt-1 text-sm text-muted">
+            {booking.event.venue} · {formatTime(booking.event.startsAt)}
           </p>
-          <p className="mt-1 flex items-center gap-2 text-sm text-slate-400">
-            <MapPin className="size-4 text-violet-400" /> {booking.event.venue}
-          </p>
-          <p className="mt-2 text-xs text-slate-500">
-            Booked {formatDateTime(booking.bookedAt)} · Ref {booking.id.slice(-8).toUpperCase()}
+          <p className="mt-2 font-mono text-[11px] tracking-wider text-muted">
+            REF {booking.id.slice(-8).toUpperCase()} · {booking.tickets} TICKET{booking.tickets > 1 ? 'S' : ''} · {formatPrice(booking.totalPrice)}
           </p>
         </div>
-        <div className="flex items-center justify-between gap-6 sm:flex-col sm:items-end sm:justify-center">
-          <div className="text-right">
-            <div className="text-xs text-slate-500">
-              {booking.tickets} ticket{booking.tickets > 1 ? 's' : ''}
-            </div>
-            <div className="text-xl font-extrabold text-white">{formatPrice(booking.totalPrice)}</div>
-          </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {booking.status === 'confirmed' && (
+            <Link to={`/bookings/${booking.id}/ticket`} className="btn-secondary">
+              <QrCode className="size-4" /> View ticket
+            </Link>
+          )}
           {canCancel(booking) && (
-            <button type="button" className="btn-secondary text-rose-300 hover:bg-rose-500/10" onClick={() => onCancel(booking)}>
+            <button type="button" className="btn-ghost text-danger hover:bg-danger-soft hover:text-danger" onClick={() => onCancel(booking)}>
               Cancel booking
             </button>
           )}
@@ -65,16 +64,11 @@ function BookingCard({ booking, onCancel }: { booking: Booking; onCancel: (b: Bo
   );
 }
 
-function Stat({ icon: Icon, label, value }: { icon: typeof Ticket; label: string; value: string }) {
+function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="card flex items-center gap-4 p-4">
-      <div className="grid size-11 place-items-center rounded-xl bg-violet-500/15 text-violet-300">
-        <Icon className="size-5" />
-      </div>
-      <div>
-        <div className="text-xs font-semibold tracking-wide text-slate-500 uppercase">{label}</div>
-        <div className="text-xl font-extrabold text-white">{value}</div>
-      </div>
+    <div className="rounded-2xl bg-surface-2 p-5">
+      <div className="eyebrow">{label}</div>
+      <div className="mt-2 font-serif text-3xl font-medium">{value}</div>
     </div>
   );
 }
@@ -108,39 +102,39 @@ export function MyBookingsPage() {
   const spent = bookings.data.filter((b) => b.status === 'confirmed').reduce((sum, b) => sum + b.totalPrice, 0);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <section>
-        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">My bookings</h1>
-        <p className="mt-2 text-slate-400">Your tickets, all in one place.</p>
+        <p className="eyebrow">Your wallet</p>
+        <h1 className="mt-3 text-4xl font-medium sm:text-6xl">My bookings</h1>
       </section>
 
       {bookings.data.length === 0 ? (
         <EmptyState
           icon={TicketX}
           title="No bookings yet"
-          description="When you book tickets they'll show up here."
+          description="When you book tickets they'll show up here, with a scannable e-ticket."
           action={<Link to="/" className="btn-primary">Browse events</Link>}
         />
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Stat icon={Ticket} label="Upcoming bookings" value={String(active.length)} />
-            <Stat icon={CalendarDays} label="Upcoming tickets" value={String(active.reduce((n, b) => n + b.tickets, 0))} />
-            <Stat icon={Wallet} label="Total spent" value={formatPrice(spent)} />
+            <Stat label="Upcoming bookings" value={String(active.length)} />
+            <Stat label="Upcoming tickets" value={String(active.reduce((n, b) => n + b.tickets, 0))} />
+            <Stat label="Total spent" value={formatPrice(spent)} />
           </div>
 
           <section className="space-y-4">
-            <h2 className="text-sm font-bold tracking-wider text-slate-400 uppercase">Upcoming</h2>
+            <h2 className="eyebrow">Upcoming</h2>
             {active.length ? (
               active.map((b) => <BookingCard key={b.id} booking={b} onCancel={setToCancel} />)
             ) : (
-              <p className="text-sm text-slate-500">Nothing upcoming. Time to book something fun!</p>
+              <p className="text-sm text-muted">Nothing upcoming. Time to book something good.</p>
             )}
           </section>
 
           {history.length > 0 && (
             <section className="space-y-4">
-              <h2 className="text-sm font-bold tracking-wider text-slate-400 uppercase">Past &amp; cancelled</h2>
+              <h2 className="eyebrow">Past &amp; cancelled</h2>
               {history.map((b) => <BookingCard key={b.id} booking={b} onCancel={setToCancel} />)}
             </section>
           )}
@@ -150,7 +144,7 @@ export function MyBookingsPage() {
       {toCancel && (
         <ConfirmDialog
           title="Cancel this booking?"
-          message={`Your ${toCancel.tickets} ticket(s) for ${toCancel.event.name} will be released and can't be recovered.`}
+          message={`Your ${toCancel.tickets} ticket(s) for ${toCancel.event.name} will be released to other guests.`}
           confirmLabel="Yes, cancel booking"
           cancelLabel="Keep booking"
           pending={cancel.isPending}

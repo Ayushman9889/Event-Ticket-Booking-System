@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '../auth/AuthContext';
+import { ErrorAlert } from '../components/Alert';
 import { Spinner } from '../components/Spinner';
 import { errorMessage, fieldErrors } from '../lib/errors';
 import { AuthLayout } from './AuthLayout';
@@ -43,9 +44,9 @@ export function RegisterPage() {
         onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
       />
       {errors[key] ? (
-        <p className="mt-1 text-xs text-rose-300">{errors[key]}</p>
+        <p className="mt-1 text-xs text-danger">{errors[key]}</p>
       ) : (
-        hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>
+        hint && <p className="mt-1 text-xs text-muted">{hint}</p>
       )}
     </div>
   );
@@ -57,17 +58,15 @@ export function RegisterPage() {
         {input('email', 'Email', 'email', 'email')}
         {input('password', 'Password', 'password', 'new-password', 'At least 8 characters')}
         {error != null && !Object.keys(errors).length && (
-          <p role="alert" className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
-            {errorMessage(error)}
-          </p>
+          <ErrorAlert>{errorMessage(error)}</ErrorAlert>
         )}
-        <button type="submit" className="btn-primary w-full py-3" disabled={pending}>
+        <button type="submit" className="btn-primary h-12 w-full" disabled={pending}>
           {pending ? <Spinner /> : <ArrowRight className="size-4" />} Create account
         </button>
       </form>
-      <p className="mt-6 text-center text-sm text-slate-400">
+      <p className="mt-6 text-center text-sm text-muted">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-violet-300 hover:text-violet-200">
+        <Link to="/login" className="font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
           Sign in
         </Link>
       </p>

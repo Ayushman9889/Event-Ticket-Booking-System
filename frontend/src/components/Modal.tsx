@@ -26,19 +26,19 @@ export function Modal({ title, onClose, children, size = 'md' }: ModalProps) {
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
-      <div className="absolute inset-0 animate-fade-in bg-slate-950/80 backdrop-blur-sm" onClick={onClose} />
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+      <div className="absolute inset-0 animate-fade-in bg-ink/30 backdrop-blur-[2px] dark:bg-black/60" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`card relative max-h-[92vh] w-full ${widths[size]} animate-pop-in overflow-y-auto rounded-b-none bg-slate-900 p-6 sm:rounded-2xl`}
+        className={`relative max-h-[92vh] w-full ${widths[size]} animate-pop-in overflow-y-auto rounded-t-3xl border border-line bg-surface p-6 shadow-2xl sm:rounded-3xl`}
       >
         <div className="mb-5 flex items-start justify-between gap-4">
-          <h2 id={titleId} className="text-lg font-bold text-white">
+          <h2 id={titleId} className="text-2xl font-medium">
             {title}
           </h2>
-          <button type="button" onClick={onClose} className="btn-ghost -m-2 p-2" aria-label="Close dialog">
+          <button type="button" onClick={onClose} className="btn-ghost -m-1.5 size-9 p-0" aria-label="Close dialog">
             <X className="size-5" />
           </button>
         </div>

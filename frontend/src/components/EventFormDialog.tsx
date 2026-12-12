@@ -6,6 +6,7 @@ import { errorMessage, fieldErrors } from '../lib/errors';
 import { toDateTimeLocal } from '../lib/format';
 import { CATEGORIES, type Category, type EventInput, type TicketEvent } from '../types';
 import { categoryStyles } from './CategoryArt';
+import { ErrorAlert } from './Alert';
 import { Modal } from './Modal';
 import { Spinner } from './Spinner';
 
@@ -66,7 +67,7 @@ export function EventFormDialog({ event, onClose }: EventFormDialogProps) {
         {label}
       </label>
       {input}
-      {errors[key] && <p className="mt-1 text-xs text-rose-300">{errors[key]}</p>}
+      {errors[key] && <p className="mt-1 text-xs text-danger">{errors[key]}</p>}
     </div>
   );
 
@@ -93,13 +94,11 @@ export function EventFormDialog({ event, onClose }: EventFormDialogProps) {
         {field('description', 'Description', <textarea id="event-description" rows={3} className="input resize-none" value={form.description} onChange={set('description')} />, true)}
 
         {save.isError && (
-          <p role="alert" className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300 sm:col-span-2">
-            {errorMessage(save.error)}
-          </p>
+          <ErrorAlert className="sm:col-span-2">{errorMessage(save.error)}</ErrorAlert>
         )}
 
         <div className="flex flex-col-reverse gap-2 sm:col-span-2 sm:flex-row sm:justify-end">
-          <button type="button" className="btn-secondary" onClick={onClose}>
+          <button type="button" className="btn-ghost" onClick={onClose}>
             Cancel
           </button>
           <button type="submit" className="btn-primary" disabled={save.isPending}>

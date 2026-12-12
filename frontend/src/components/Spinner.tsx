@@ -6,6 +6,6 @@ export const Spinner = ({ className = 'size-4' }: { className?: string }) => (
 
 export const FullPageSpinner = () => (
   <div className="grid min-h-[60vh] place-items-center" role="status" aria-label="Loading">
-    <Spinner className="size-8 text-violet-400" />
+    <Spinner className="size-7 text-muted" />
   </div>
 );

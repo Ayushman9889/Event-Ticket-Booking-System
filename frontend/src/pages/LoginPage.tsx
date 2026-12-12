@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { ErrorAlert } from '../components/Alert';
 import { Spinner } from '../components/Spinner';
 import { errorMessage } from '../lib/errors';
 import { AuthLayout } from './AuthLayout';
@@ -42,17 +43,15 @@ export function LoginPage() {
           <input id="password" type="password" autoComplete="current-password" required className="input" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         {error && (
-          <p role="alert" className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
-            {error}
-          </p>
+          <ErrorAlert>{error}</ErrorAlert>
         )}
-        <button type="submit" className="btn-primary w-full py-3" disabled={pending}>
+        <button type="submit" className="btn-primary h-12 w-full" disabled={pending}>
           {pending ? <Spinner /> : <ArrowRight className="size-4" />} Sign in
         </button>
       </form>
-      <p className="mt-6 text-center text-sm text-slate-400">
+      <p className="mt-6 text-center text-sm text-muted">
         New here?{' '}
-        <Link to="/register" className="font-semibold text-violet-300 hover:text-violet-200">
+        <Link to="/register" className="font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
           Create an account
         </Link>
       </p>

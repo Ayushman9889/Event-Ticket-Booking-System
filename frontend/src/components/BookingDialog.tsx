@@ -1,11 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, MapPin, Minus, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { api } from '../lib/api';
 import { errorMessage } from '../lib/errors';
 import { formatDateTime, formatPrice } from '../lib/format';
 import type { TicketEvent } from '../types';
+import { ErrorAlert } from './Alert';
 import { Modal } from './Modal';
 import { Spinner } from './Spinner';
 
@@ -17,6 +19,7 @@ interface BookingDialogProps {
 /** Lets the user pick a ticket quantity and confirm a booking. */
 export function BookingDialog({ event, onClose }: BookingDialogProps) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const max = event.seatsAvailable;
   const [tickets, setTickets] = useState(1);
   const clamp = (n: number) => Math.min(Math.max(Math.floor(n) || 1, 1), max);
@@ -24,8 +27,9 @@ export function BookingDialog({ event, onClose }: BookingDialogProps) {
   const booking = useMutation({
     mutationFn: () => api.bookEvent(event.id, tickets),
     onSuccess: (result) => {
-      toast.success(`Booked ${result.tickets} ticket(s) for ${event.name}`, {
-        description: `Total ${formatPrice(result.totalPrice)} · see My Bookings`,
+      toast.success(`You're going to ${event.name}!`, {
+        description: `${result.tickets} ticket(s) · ${formatPrice(result.totalPrice)}`,
+        action: { label: 'View ticket', onClick: () => navigate(`/bookings/${result.id}/ticket`) },
       });
       queryClient.invalidateQueries({ queryKey: ['events'] });
       queryClient.invalidateQueries({ queryKey: ['bookings'] });
@@ -35,18 +39,18 @@ export function BookingDialog({ event, onClose }: BookingDialogProps) {
 
   return (
     <Modal title="Book tickets" onClose={onClose}>
-      <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-        <p className="font-semibold text-white">{event.name}</p>
-        <p className="mt-1 flex items-center gap-2 text-sm text-slate-400">
-          <MapPin className="size-4" /> {event.venue}
+      <div className="rounded-2xl bg-surface-2 p-4">
+        <p className="font-serif text-lg font-medium">{event.name}</p>
+        <p className="mt-1 flex items-center gap-2 text-sm text-muted">
+          <MapPin className="size-3.5" /> {event.venue}
         </p>
-        <p className="mt-1 flex items-center gap-2 text-sm text-slate-400">
-          <CalendarDays className="size-4" /> {formatDateTime(event.startsAt)}
+        <p className="mt-0.5 flex items-center gap-2 text-sm text-muted">
+          <CalendarDays className="size-3.5" /> {formatDateTime(event.startsAt)}
         </p>
       </div>
 
       <form
-        className="mt-5"
+        className="mt-6"
         onSubmit={(e) => {
           e.preventDefault();
           booking.mutate();
@@ -73,7 +77,7 @@ export function BookingDialog({ event, onClose }: BookingDialogProps) {
             max={max}
             value={tickets}
             onChange={(e) => setTickets(clamp(Number(e.target.value)))}
-            className="input w-20 text-center text-lg font-bold"
+            className="input w-20 text-center font-serif text-xl"
           />
           <button
             type="button"
@@ -84,29 +88,26 @@ export function BookingDialog({ event, onClose }: BookingDialogProps) {
           >
             <Plus className="size-4" />
           </button>
-          <span className="text-sm text-slate-400">of {max} available</span>
+          <span className="text-sm text-muted">of {max} available</span>
         </div>
 
-        <div className="mt-5 flex items-center justify-between rounded-xl bg-violet-500/10 px-4 py-3">
-          <span className="text-sm text-slate-300">
+        <div className="perforation mt-6 mb-4" />
+        <div className="flex items-baseline justify-between">
+          <span className="text-sm text-muted">
             {tickets} × {formatPrice(event.price)}
           </span>
-          <span className="text-xl font-extrabold text-white" data-testid="booking-total">
+          <span className="font-serif text-3xl font-medium" data-testid="booking-total">
             {formatPrice(tickets * event.price)}
           </span>
         </div>
 
-        {booking.isError && (
-          <p role="alert" className="mt-4 rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
-            {errorMessage(booking.error)}
-          </p>
-        )}
+        {booking.isError && <ErrorAlert className="mt-4">{errorMessage(booking.error)}</ErrorAlert>}
 
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button type="button" className="btn-secondary" onClick={onClose}>
+          <button type="button" className="btn-ghost" onClick={onClose}>
             Not now
           </button>
-          <button type="submit" className="btn-primary" disabled={booking.isPending}>
+          <button type="submit" className="btn-primary px-6" disabled={booking.isPending}>
             {booking.isPending && <Spinner />} Confirm booking
           </button>
         </div>

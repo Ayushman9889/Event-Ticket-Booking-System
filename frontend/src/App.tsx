@@ -2,11 +2,13 @@ import { Route, Routes } from 'react-router-dom';
 import { GuestOnly, RequireAdmin, RequireAuth } from './auth/RouteGuards';
 import { Layout } from './components/Layout';
 import { AdminPage } from './pages/AdminPage';
+import { EventDetailsPage } from './pages/EventDetailsPage';
 import { EventsPage } from './pages/EventsPage';
 import { LoginPage } from './pages/LoginPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { TicketPage } from './pages/TicketPage';
 
 export default function App() {
   return (
@@ -18,7 +20,9 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route index element={<EventsPage />} />
+          <Route path="/events/:id" element={<EventDetailsPage />} />
           <Route path="/bookings" element={<MyBookingsPage />} />
+          <Route path="/bookings/:id/ticket" element={<TicketPage />} />
           <Route element={<RequireAdmin />}>
             <Route path="/admin" element={<AdminPage />} />
           </Route>
