@@ -1,17 +1,19 @@
 # 🎟️ TicketHub: Event Ticket Booking System
 
-A full-stack event ticketing app. Users browse and search upcoming concerts, conferences, sports and theatre events, then book and cancel tickets. Admins manage the event catalogue and seat inventory.
+A full-stack event ticketing app. Users browse, search and sort upcoming concerts, conferences, sports and theatre events, then book tickets and keep scannable QR e-tickets. Admins manage the catalogue and seat inventory and follow sales on a box-office dashboard.
+
+The UI is a calm "paper ticket" design: cream and espresso colours, serif headings, perforated ticket-stub cards, and full **light and dark mode**.
 
 It was built **test-first** (Red → Green → Refactor), and the commit history shows each step.
 
 | | |
 |---|---|
 | **Backend** | Node.js · TypeScript · Express 5 · Prisma ORM · SQLite · Zod · JWT · bcrypt |
-| **Frontend** | React 19 · TypeScript · Vite · Tailwind CSS v4 · React Router · TanStack Query |
+| **Frontend** | React 19 · TypeScript · Vite · Tailwind CSS v4 (CSS-variable design tokens, dark mode) · React Router · TanStack Query · qrcode.react |
 | **Testing** | Vitest · Supertest · React Testing Library · user-event · v8 coverage |
 | **Tooling** | GitHub Actions CI · Prisma migrations via `db push` · idempotent seed |
 
-**Results:** 172 automated tests. Backend coverage is 99.6% of lines and 93% of branches; frontend coverage is 86% of lines. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+**Results:** 196 automated tests. Backend coverage is 99.7% of lines and 92.5% of branches; frontend coverage is 85% of lines. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ---
 
@@ -34,53 +36,65 @@ It was built **test-first** (Red → Green → Refactor), and the commit history
 
 **For everyone**
 - Register and log in with JWT-based authentication. The session persists across page reloads, and the app signs you out automatically when the token expires.
-- A dashboard of upcoming events, soonest first.
+- A dashboard of upcoming events, soonest first, with **sorting** by date, price (both directions) or name.
 - Search and filters:
-  - free-text search across name, venue and code (debounced)
+  - free-text search across name, venue and code (debounced; press `/` to focus the search box)
   - category chips
   - a date range
   - a price range
 - Event cards show the date, venue, price and seats left, warn when only a few seats remain, and show a sold-out state.
 - The **Book** button opens a dialog with a ticket-count stepper and a live total. It is **disabled when the event is sold out or has already started**.
+- An **event details page** with the full description, a countdown ("Starts in 6 days"), **Add to calendar** (`.ics` download) and **Copy link**.
 - **My Bookings** shows your stats, your upcoming bookings and your history. A **Cancel** button (with a confirmation step) appears only on bookings that can still be cancelled.
+- **QR e-tickets:** every confirmed booking has a printable e-ticket with a QR code (`TICKETHUB:<booking>:<event code>:<tickets>`) for scanning at the door. A cancelled booking's ticket is shown as void.
 
 **For admins**
+- A **box-office dashboard**: revenue, tickets sold, confirmed vs cancelled bookings, and the top 5 events by revenue with occupancy bars. It is backed by `GET /api/admin/stats`.
 - Create, edit and delete events. Validation errors are shown next to each field, and duplicate event codes produce a clear error.
 - Add seats to an event.
 - See an overview of all events, past ones included.
 
-**UX**
-- Responsive dark UI that works on phone, tablet and desktop.
+**Design & UX**
+- **Light and dark mode** with a toggle. The choice is remembered, defaults to the OS setting, and is applied before the first paint so the page never flashes the wrong theme.
+- A cream, espresso and caramel palette defined as CSS variables. There are no gradients; each category gets a muted, earthy tint.
+- Typography: *Fraunces* (serif headings), *Instrument Sans* (body) and *JetBrains Mono* (ticket codes).
+- Ticket-stub cards with a perforated divider. Responsive on phone, tablet and desktop.
 - Skeleton loaders, empty states and toast notifications.
 - Accessible modals that close on Escape, labelled controls, and visible focus rings.
 
 ## Screenshots
 
-| Login | Dashboard |
+| Login (light) | Login (dark) |
 |---|---|
-| ![Login](docs/screenshots/01-login.png) | ![Dashboard](docs/screenshots/02-dashboard.png) |
+| ![Login light](docs/screenshots/01-login-light.png) | ![Login dark](docs/screenshots/12-login-dark.png) |
 
-| Search & filters | Booking dialog |
+| Dashboard (light) | Dashboard (dark) |
 |---|---|
-| ![Search](docs/screenshots/03-search-filters.png) | ![Booking](docs/screenshots/04-booking-dialog.png) |
+| ![Dashboard light](docs/screenshots/02-dashboard-light.png) | ![Dashboard dark](docs/screenshots/13-dashboard-dark.png) |
 
-| Booking confirmed | My bookings |
+| Search, sort & filters | Event details |
 |---|---|
-| ![Booked](docs/screenshots/05-booking-success.png) | ![My bookings](docs/screenshots/06-my-bookings.png) |
+| ![Search](docs/screenshots/03-search-sort-filters.png) | ![Event details](docs/screenshots/04-event-details.png) |
 
-| Cancel confirmation | After cancelling |
+| Booking dialog | Booking confirmed |
 |---|---|
-| ![Cancel](docs/screenshots/07-cancel-confirm.png) | ![Cancelled](docs/screenshots/08-after-cancel.png) |
+| ![Booking](docs/screenshots/05-booking-dialog.png) | ![Booked](docs/screenshots/06-booking-success.png) |
 
-| Admin console | Create event |
+| My bookings | Cancel confirmation |
 |---|---|
-| ![Admin](docs/screenshots/09-admin-console.png) | ![Create](docs/screenshots/10-admin-create-event.png) |
+| ![My bookings](docs/screenshots/07-my-bookings.png) | ![Cancel](docs/screenshots/09-cancel-confirm.png) |
 
-| Add seats | Duplicate event code error |
+| QR e-ticket (light) | QR e-ticket (dark) |
 |---|---|
-| ![Add seats](docs/screenshots/11-admin-add-seats.png) | ![Duplicate](docs/screenshots/12-admin-duplicate-code.png) |
+| ![E-ticket](docs/screenshots/08-e-ticket.png) | ![E-ticket dark](docs/screenshots/14-e-ticket-dark.png) |
 
-<p align="center"><img src="docs/screenshots/13-mobile-dashboard.png" alt="Mobile dashboard" width="300"></p>
+| Box office (light) | Box office (dark) |
+|---|---|
+| ![Admin light](docs/screenshots/10-admin-light.png) | ![Admin dark](docs/screenshots/15-admin-dark.png) |
+
+| Duplicate event code error | Mobile (light / dark) |
+|---|---|
+| ![Duplicate](docs/screenshots/11-admin-duplicate-code.png) | <img src="docs/screenshots/16-mobile-light.png" width="180"> <img src="docs/screenshots/16-mobile-dark.png" width="180"> |
 
 ## Getting started
 
@@ -185,7 +199,7 @@ All endpoints except register and login need an `Authorization: Bearer <token>` 
 | POST | `/api/auth/login` | Public | `{ email, password }` → `{ token, user }` |
 | GET | `/api/auth/me` | User | Current user profile |
 | GET | `/api/events` | User | Upcoming events, soonest first (`?includePast=true` lists all) |
-| GET | `/api/events/search` | User | Query parameters: `q`, `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice`, `includePast` |
+| GET | `/api/events/search` | User | Query parameters: `q`, `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice`, `includePast`, `sort` (`date`, `price-asc`, `price-desc` or `name`) |
 | GET | `/api/events/:id` | User | One event |
 | POST | `/api/events` | **Admin** | Create an event |
 | PUT | `/api/events/:id` | **Admin** | Partial update |
@@ -193,7 +207,9 @@ All endpoints except register and login need an `Authorization: Bearer <token>` 
 | POST | `/api/events/:id/add-seats` | **Admin** | `{ "seats": 50 }` |
 | POST | `/api/events/:id/book` | User | `{ "tickets": 2 }` → booking (201) |
 | GET | `/api/bookings/me` | User | My bookings, newest first, with event details |
+| GET | `/api/bookings/:id` | Owner | One booking, used by the e-ticket page (404 for anyone else, so booking ids aren't revealed) |
 | POST | `/api/bookings/:id/cancel` | Owner | Cancel a booking |
+| GET | `/api/admin/stats` | **Admin** | Revenue, tickets sold, booking counts, top 5 events by revenue with occupancy |
 
 **Event fields:**
 
@@ -258,6 +274,7 @@ All endpoints except register and login need an `Authorization: Bearer <token>` 
 │   ├── src/
 │   │   ├── app.ts                  # Express app factory (no listen → testable)
 │   │   ├── container.ts            # Composition root: wires implementations into services
+│   │   ├── admin/                  # sales stats: repository (aggregates), service, routes
 │   │   ├── auth/                   # schemas, service, JWT token service, bcrypt hasher, user repository, routes
 │   │   ├── events/                 # schemas, service, repository, mapper (cents → price), routes
 │   │   ├── bookings/               # schemas, service, repository (atomic ops), mapper, routes
@@ -267,10 +284,11 @@ All endpoints except register and login need an `Authorization: Bearer <token>` 
 │   └── tests/{integration,unit,helpers}
 ├── frontend/
 │   └── src/
-│       ├── lib/                    # API client, formatting, bookability rules
+│       ├── lib/                    # API client, formatting, bookability rules, .ics calendar export
+│       ├── theme/                  # ThemeProvider + toggle (light/dark, persisted)
 │       ├── auth/                   # AuthContext (JWT session), route guards
 │       ├── components/             # EventCard, BookingDialog, EventFilters, Modal, admin dialogs…
-│       └── pages/                  # Login, Register, Events, MyBookings, Admin
+│       └── pages/                  # Login, Register, Events, EventDetails, MyBookings, Ticket, Admin
 └── docs/                           # screenshots, test report
 ```
 
@@ -311,6 +329,10 @@ feat(bookings): implement booking, my-bookings and cancellation           ← GR
 refactor(auth): resolve /me from req.user; add service unit tests         ← REFACTOR
 test(frontend): scaffold React + Tailwind app and add failing UI specs    ← RED
 feat(frontend): implement events dashboard, booking flow, ...             ← GREEN
+test: add failing specs for admin stats, event sorting and booking detail ← RED
+feat: add admin sales stats, event sorting and booking detail endpoint    ← GREEN
+test(frontend): add failing specs for theme, e-tickets, event page, ...   ← RED
+feat(frontend): cream & ink redesign with dark mode, e-tickets, ...       ← GREEN
 ```
 
 Run `git log --reverse --oneline` to see the full story.
@@ -323,7 +345,8 @@ Run `git log --reverse --oneline` to see the full story.
 - **Event dates must be in the future** when an event is created or rescheduled.
 - **Deleting an event** also deletes its bookings (cascade). A production system would probably archive the event instead; this is noted as a future improvement.
 - **The JWT is stored in `localStorage`** to keep the SPA simple. An httpOnly cookie with CSRF protection would be the next step for hardening.
-- **Possible next steps:** pagination, refresh tokens, rate limiting, payment integration, email confirmations, event images.
+- **The QR payload is not signed.** A real gate scanner would look the booking up through the API. Signing it (an HMAC or a JWT) would allow offline verification.
+- **Possible next steps:** a gate-scanner mode for staff, pagination, refresh tokens, rate limiting, payment integration, email confirmations, event images, waitlists for sold-out events.
 
 ## My AI Usage
 
@@ -338,6 +361,7 @@ Run `git log --reverse --oneline` to see the full story.
 - **Boilerplate and implementation:** project scaffolding, Prisma schema, Zod schemas, repositories and services, React components and Tailwind styling.
 - **Debugging:** Claude diagnosed issues such as Tailwind v4 rejecting `@apply` on custom classes (fixed by switching to `@utility`) and a test that compared two different timestamps. It also found a Vitest quirk with rejected mocks inside TanStack Query mutations and worked around it.
 - **Verification:** Claude ran the app in a browser, walked through the booking, cancellation and admin flows, and captured the screenshots in `docs/screenshots` with a headless browser.
+- **Redesign and extra features:** after the first version, I asked Claude to replace the gradient UI with a calmer cream/ink design with light and dark mode, and to add standout features. It built them test-first: admin sales stats, sorting, a booking-detail endpoint, QR e-tickets, an event details page and calendar export.
 - **Documentation:** a first draft of this README and the generated test report.
 
 Every commit made with AI help has a `Co-authored-by` trailer, and the full chat history is in [`prompts/`](prompts/).
