@@ -1,0 +1,60 @@
+// Data model for the Event Ticket Booking System.
+// SQLite is used for zero-config local setup; switching to PostgreSQL only
+// requires changing the provider and DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  /// "USER" | "ADMIN" (SQLite has no native enums)
+  role         String    @default("USER")
+  createdAt    DateTime  @default(now())
+  bookings     Booking[]
+}
+
+model Event {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  name           String
+  description    String    @default("")
+  venue          String
+  /// "concert" | "conference" | "sports" | "theatre" | ...
+  category       String
+  startsAt       DateTime
+  /// Money is stored in minor units (cents) to avoid floating point errors
+  priceCents     Int
+  seatsAvailable Int
+  imageUrl       String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  bookings       Booking[]
+
+  @@index([startsAt])
+}
+
+model Booking {
+  id          String    @id @default(cuid())
+  userId      String
+  eventId     String
+  tickets     Int
+  /// ticket price at time of booking * tickets, in cents
+  totalCents  Int
+  /// "CONFIRMED" | "CANCELLED"
+  status      String    @default("CONFIRMED")
+  bookedAt    DateTime  @default(now())
+  cancelledAt DateTime?
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event       Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
