@@ -3,6 +3,7 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { authRoutes } from './auth/auth.routes';
+import { bookingRoutes } from './bookings/booking.routes';
 import { env } from './config/env';
 import { buildContainer, type Container } from './container';
 import { eventRoutes } from './events/event.routes';
@@ -25,6 +26,7 @@ export function createApp(container: Container = buildContainer()): Express {
   });
 
   app.use('/api/auth', authRoutes(container.authService));
+  app.use('/api', bookingRoutes(container.bookingService, container.authService));
   app.use('/api/events', eventRoutes(container.eventService, container.authService));
 
   app.use(notFoundHandler);

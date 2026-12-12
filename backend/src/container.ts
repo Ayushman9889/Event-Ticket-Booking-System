@@ -3,6 +3,8 @@ import { AuthService } from './auth/auth.service';
 import { BcryptPasswordHasher } from './auth/password-hasher';
 import { JwtTokenService } from './auth/token-service';
 import { PrismaUserRepository } from './auth/user.repository';
+import { PrismaBookingRepository } from './bookings/booking.repository';
+import { BookingService } from './bookings/booking.service';
 import { env } from './config/env';
 import { prisma } from './db/prisma';
 import { PrismaEventRepository } from './events/event.repository';
@@ -20,9 +22,11 @@ export function buildContainer(options: { db?: PrismaClient; clock?: Clock } = {
     new JwtTokenService(env.jwtSecret, env.jwtExpiresIn),
   );
 
-  const eventService = new EventService(new PrismaEventRepository(db), clock);
+  const eventRepository = new PrismaEventRepository(db);
+  const eventService = new EventService(eventRepository, clock);
+  const bookingService = new BookingService(new PrismaBookingRepository(db), eventRepository, clock);
 
-  return { db, clock, authService, eventService };
+  return { db, clock, authService, eventService, bookingService };
 }
 
 export type Container = ReturnType<typeof buildContainer>;
