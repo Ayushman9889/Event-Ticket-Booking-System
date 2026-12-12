@@ -46,7 +46,8 @@ describe('authorization on /api/events', () => {
 
 describe('POST /api/events', () => {
   it('lets an admin create an event', async () => {
-    const res = await request(app).post('/api/events').set('Authorization', admin).send(newEvent());
+    const body = newEvent();
+    const res = await request(app).post('/api/events').set('Authorization', admin).send(body);
 
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({
@@ -58,7 +59,7 @@ describe('POST /api/events', () => {
       price: 49.99,
       seatsAvailable: 200,
     });
-    expect(new Date(res.body.startsAt).toISOString()).toBe(newEvent().startsAt);
+    expect(res.body.startsAt).toBe(body.startsAt);
   });
 
   it('stores the price exactly (in cents) without floating point drift', async () => {

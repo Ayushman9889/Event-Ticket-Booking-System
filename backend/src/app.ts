@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import { authRoutes } from './auth/auth.routes';
 import { env } from './config/env';
 import { buildContainer, type Container } from './container';
+import { eventRoutes } from './events/event.routes';
 import { errorHandler, notFoundHandler } from './middleware/error-handler';
 
 /**
@@ -24,6 +25,7 @@ export function createApp(container: Container = buildContainer()): Express {
   });
 
   app.use('/api/auth', authRoutes(container.authService));
+  app.use('/api/events', eventRoutes(container.eventService, container.authService));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
