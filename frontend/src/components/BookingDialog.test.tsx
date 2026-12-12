@@ -51,12 +51,21 @@ describe('BookingDialog', () => {
   });
 
   it('shows the server error when booking fails', async () => {
-    vi.mocked(api.bookEvent).mockRejectedValue(new ApiError(422, 'NOT_ENOUGH_SEATS', 'Only 1 seat(s) left'));
-    const { onClose } = open();
+    // A plain stub instead of vi.fn(): with Vitest 5, a vi.fn() that rejects
+    // inside a TanStack Query mutation is reported as a test failure.
+    const original = api.bookEvent;
+    api.bookEvent = async () => {
+      throw new ApiError(422, 'NOT_ENOUGH_SEATS', 'Only 1 seat(s) left');
+    };
+    try {
+      const { onClose } = open();
 
-    await userEvent.click(screen.getByRole('button', { name: /confirm booking/i }));
+      await userEvent.click(screen.getByRole('button', { name: /confirm booking/i }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Only 1 seat(s) left');
-    expect(onClose).not.toHaveBeenCalled();
+      expect(await screen.findByRole('alert')).toHaveTextContent('Only 1 seat(s) left');
+      expect(onClose).not.toHaveBeenCalled();
+    } finally {
+      api.bookEvent = original;
+    }
   });
 });

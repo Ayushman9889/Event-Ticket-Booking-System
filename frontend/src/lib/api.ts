@@ -5,14 +5,16 @@ const TOKEN_KEY = 'tickethub.token';
 
 /** Error thrown for any non-2xx API response. */
 export class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string,
-    public readonly details?: { field?: string; message: string }[],
-  ) {
+  readonly status: number;
+  readonly code: string;
+  readonly details?: { field?: string; message: string }[];
+
+  constructor(status: number, code: string, message: string, details?: { field?: string; message: string }[]) {
     super(message);
     this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.details = details;
   }
 }
 
