@@ -14,7 +14,9 @@ export function Logo() {
       <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 shadow-lg shadow-violet-500/30">
         <Ticket className="size-5" />
       </span>
-      Ticket<span className="text-violet-400">Hub</span>
+      <span>
+        Ticket<span className="text-violet-400">Hub</span>
+      </span>
     </span>
   );
 }

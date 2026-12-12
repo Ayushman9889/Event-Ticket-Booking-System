@@ -34,32 +34,31 @@
   }
 }
 
-@layer components {
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
-      disabled:cursor-not-allowed disabled:opacity-50;
-  }
-  .btn-primary {
-    @apply btn bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-500/25
-      hover:from-violet-400 hover:to-fuchsia-400 disabled:from-slate-700 disabled:to-slate-700 disabled:shadow-none;
-  }
-  .btn-secondary {
-    @apply btn border border-white/10 bg-white/5 text-slate-100 hover:bg-white/10;
-  }
-  .btn-danger {
-    @apply btn bg-rose-500/90 text-white hover:bg-rose-500;
-  }
-  .btn-ghost {
-    @apply btn text-slate-300 hover:bg-white/5 hover:text-white;
-  }
-  .input {
-    @apply w-full rounded-xl border border-white/10 bg-slate-900/70 px-3.5 py-2.5 text-sm text-slate-100
-      placeholder:text-slate-500 transition focus:border-brand-400 focus:ring-2 focus:ring-brand-500/30 focus:outline-none;
-  }
-  .label {
-    @apply mb-1.5 block text-xs font-semibold tracking-wide text-slate-400 uppercase;
-  }
-  .card {
-    @apply rounded-2xl border border-white/10 bg-slate-900/60 shadow-xl shadow-black/20 backdrop-blur;
-  }
+/* Reusable component styles (Tailwind v4 custom utilities) */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+    disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-500/25
+    hover:from-violet-400 hover:to-fuchsia-400 disabled:from-slate-700 disabled:to-slate-700 disabled:shadow-none;
+}
+@utility btn-secondary {
+  @apply btn border border-white/10 bg-white/5 text-slate-100 hover:bg-white/10;
+}
+@utility btn-danger {
+  @apply btn bg-rose-500/90 text-white hover:bg-rose-500;
+}
+@utility btn-ghost {
+  @apply btn text-slate-300 hover:bg-white/5 hover:text-white;
+}
+@utility input {
+  @apply w-full rounded-xl border border-white/10 bg-slate-900/70 px-3.5 py-2.5 text-sm text-slate-100
+    placeholder:text-slate-500 transition focus:border-brand-400 focus:ring-2 focus:ring-brand-500/30 focus:outline-none;
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-semibold tracking-wide text-slate-400 uppercase;
+}
+@utility card {
+  @apply rounded-2xl border border-white/10 bg-slate-900/60 shadow-xl shadow-black/20 backdrop-blur;
 }

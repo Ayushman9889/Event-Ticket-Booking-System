@@ -8,3 +8,4 @@ coverage/
 .DS_Store
 # assessment brief (not part of the solution)
 *.pdf
+.claude/
