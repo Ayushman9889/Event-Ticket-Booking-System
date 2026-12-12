@@ -44,18 +44,18 @@ export function EventFilters({ value, onChange }: EventFiltersProps) {
             type="search"
             aria-label="Search events"
             placeholder="Search events, venues or codes"
-            className="input h-12 rounded-full pr-12 pl-11"
+            className="input h-12 pr-12 pl-11"
             value={value.q ?? ''}
             onChange={(e) => set({ q: e.target.value })}
           />
-          <kbd className="pointer-events-none absolute top-1/2 right-4 hidden -translate-y-1/2 rounded-md border border-line-strong px-1.5 font-mono text-[11px] text-muted sm:block">
+          <kbd className="pointer-events-none absolute top-1/2 right-4 hidden -translate-y-1/2 rounded border border-line-strong px-1.5 font-mono text-[11px] text-muted sm:block">
             /
           </kbd>
         </div>
         <div className="flex gap-2">
           <select
             aria-label="Sort by"
-            className="input h-12 w-auto flex-1 rounded-full pr-9 lg:flex-none"
+            className="input h-12 w-auto flex-1 pr-9 lg:flex-none"
             value={value.sort || 'date'}
             onChange={(e) => set({ sort: e.target.value === 'date' ? '' : (e.target.value as EventSort) })}
           >
@@ -67,7 +67,7 @@ export function EventFilters({ value, onChange }: EventFiltersProps) {
           </select>
           <button
             type="button"
-            className={`btn-secondary h-12 ${showMore ? 'border-ink' : ''}`}
+            className={`btn-secondary h-12 ${showMore ? 'bg-white/20' : ''}`}
             aria-expanded={showMore}
             onClick={() => setShowMore((s) => !s)}
           >
@@ -91,8 +91,8 @@ export function EventFilters({ value, onChange }: EventFiltersProps) {
               type="button"
               aria-pressed={active}
               onClick={() => set({ category: cat ?? '' })}
-              className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
-                active ? 'border-ink bg-ink text-on-ink' : 'border-line-strong text-ink-soft hover:bg-surface-2'
+              className={`flex shrink-0 items-center gap-1.5 rounded-sm border px-3 py-1.5 font-mono text-[11px] font-bold tracking-[0.12em] uppercase transition ${
+                active ? 'border-red bg-red text-white' : 'border-line-strong text-ink-soft hover:border-ink/50 hover:text-ink'
               }`}
             >
               {Icon && <Icon className="size-3.5" />}
@@ -103,7 +103,7 @@ export function EventFilters({ value, onChange }: EventFiltersProps) {
       </div>
 
       {showMore && (
-        <div className="card grid animate-fade-in gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="card grid animate-fade-in gap-4 border-l-4 border-l-red p-5 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="label" htmlFor="from">From date</label>
             <input id="from" type="date" className="input" value={value.from ?? ''} onChange={(e) => set({ from: e.target.value })} />

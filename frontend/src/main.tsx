@@ -6,34 +6,27 @@ import { Toaster } from 'sonner';
 import App from './App';
 import { AuthProvider } from './auth/AuthContext';
 import './index.css';
-import { ThemeProvider, useTheme } from './theme/ThemeContext';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: true } },
 });
 
-function ThemedToaster() {
-  const { theme } = useTheme();
-  return (
-    <Toaster
-      theme={theme}
-      position="bottom-right"
-      toastOptions={{ className: '!rounded-2xl !border-line !bg-surface !text-ink !font-sans', descriptionClassName: '!text-muted' }}
-    />
-  );
-}
-
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider>
-      <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <AuthProvider>
-            <App />
-            <ThemedToaster />
-          </AuthProvider>
-        </BrowserRouter>
-      </QueryClientProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AuthProvider>
+          <App />
+          <Toaster
+            theme="dark"
+            position="bottom-right"
+            toastOptions={{
+              className: '!rounded-md !border-line !border-l-4 !border-l-red !bg-surface-2 !text-ink !font-sans',
+              descriptionClassName: '!text-muted',
+            }}
+          />
+        </AuthProvider>
+      </BrowserRouter>
+    </QueryClientProvider>
   </StrictMode>,
 );

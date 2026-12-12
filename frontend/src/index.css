@@ -1,80 +1,53 @@
 @import 'tailwindcss';
 
-/* Dark mode is driven by a `.dark` class on <html> (see ThemeProvider). */
-@custom-variant dark (&:where(.dark, .dark *));
-
 /*
- * Design tokens. A warm, paper-like palette: cream surfaces, espresso ink and
- * a single caramel accent. Dark mode swaps to roasted charcoal with cream ink.
+ * TicketHub "Box Office Noir" theme: cinema-black surfaces, a single
+ * Netflix-style red, condensed display type and paper-ticket details
+ * (perforations, notches, barcodes) borrowed from printed event tickets.
  */
 :root {
-  --bg: #f5efe3;
-  --surface: #fbf8f1;
-  --surface-2: #efe7d8;
-  --ink: #1f1c17;
-  --ink-soft: #3d382f;
-  --muted: #7a7164;
-  --line: #e2d8c6;
-  --line-strong: #cfc2ab;
-  --accent: #a8682a;
-  --accent-soft: #f1e2cc;
-  --on-ink: #fbf8f1;
-  --success: #4f6b45;
-  --success-soft: #e3e9d8;
-  --danger: #a4452f;
-  --danger-soft: #f3ddd4;
-  --warning: #9a6b12;
-  --warning-soft: #f5e6bf;
-  --shadow: 0 1px 0 rgb(31 28 23 / 0.04), 0 8px 24px -12px rgb(31 28 23 / 0.18);
-}
-
-.dark {
-  --bg: #15130f;
-  --surface: #1d1a15;
-  --surface-2: #26221b;
-  --ink: #f1eadc;
-  --ink-soft: #d9d0bf;
-  --muted: #9b917f;
-  --line: #2f2a22;
-  --line-strong: #40392e;
-  --accent: #d9a35f;
-  --accent-soft: #3a2e1e;
-  --on-ink: #15130f;
-  --success: #a3bb8f;
-  --success-soft: #26301f;
-  --danger: #e08c74;
-  --danger-soft: #3a221b;
-  --warning: #e1b85a;
-  --warning-soft: #362b14;
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.2), 0 10px 30px -14px rgb(0 0 0 / 0.6);
+  --bg: #0b0b0b;
+  --surface: #151515;
+  --surface-2: #1f1f1f;
+  --surface-3: #2a2a2a;
+  --ink: #f5f5f1;
+  --ink-soft: #d4d4d0;
+  --muted: #9a9a96;
+  --line: #262626;
+  --line-strong: #3a3a3a;
+  --red: #e50914;
+  --red-hover: #f6121d;
+  --red-deep: #b20710;
+  --ticket-red: #a8161b;
+  --success: #46d369;
+  --warning: #f5b70a;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Fraunces', ui-serif, Georgia, serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bebas Neue', 'Inter', ui-sans-serif, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
-  --color-on-ink: var(--on-ink);
+  --color-red: var(--red);
+  --color-red-hover: var(--red-hover);
+  --color-red-deep: var(--red-deep);
+  --color-ticket-red: var(--ticket-red);
   --color-success: var(--success);
-  --color-success-soft: var(--success-soft);
-  --color-danger: var(--danger);
-  --color-danger-soft: var(--danger-soft);
   --color-warning: var(--warning);
-  --color-warning-soft: var(--warning-soft);
 
-  --shadow-card: var(--shadow);
-  --animate-fade-in: fade-in 0.2s ease-out;
-  --animate-pop-in: pop-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  --animate-fade-in: fade-in 0.25s ease-out;
+  --animate-pop-in: pop-in 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 
 @keyframes fade-in {
@@ -82,85 +55,99 @@
   to { opacity: 1; }
 }
 @keyframes pop-in {
-  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: none; }
 }
 
 @layer base {
-  html {
-    color-scheme: light;
-  }
-  html.dark {
-    color-scheme: dark;
-  }
   body {
-    @apply min-h-screen bg-bg font-sans text-ink antialiased transition-colors duration-300;
-    font-feature-settings: 'ss01', 'cv11';
+    @apply min-h-screen bg-bg font-sans text-ink antialiased;
   }
   h1, h2, h3 {
-    @apply font-serif tracking-tight;
-    font-optical-sizing: auto;
+    @apply font-display font-normal tracking-[0.02em] uppercase;
+    line-height: 0.92;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-accent;
+    @apply outline-2 outline-offset-2 outline-red;
   }
   ::selection {
-    @apply bg-accent-soft text-ink;
+    @apply bg-red text-white;
   }
 }
 
-/* ---------- Reusable component utilities ---------- */
+/* ---------- Component utilities ---------- */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition
-    active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100;
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-bold transition
+    active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100;
 }
 @utility btn-primary {
-  @apply btn bg-ink text-on-ink hover:bg-ink-soft;
+  @apply btn bg-red text-white hover:bg-red-hover disabled:bg-surface-3 disabled:text-muted disabled:opacity-100;
+}
+@utility btn-light {
+  @apply btn bg-ink text-bg hover:bg-white/80;
 }
 @utility btn-secondary {
-  @apply btn border border-line-strong bg-surface text-ink hover:bg-surface-2;
+  @apply btn bg-white/10 text-ink backdrop-blur hover:bg-white/20;
 }
 @utility btn-danger {
-  @apply btn bg-danger text-on-ink hover:opacity-90;
+  @apply btn bg-red-deep text-white hover:bg-red;
 }
 @utility btn-ghost {
-  @apply btn text-muted hover:bg-surface-2 hover:text-ink;
+  @apply btn text-muted hover:bg-white/5 hover:text-ink;
 }
 @utility input {
-  @apply w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink transition
-    placeholder:text-muted/70 focus:border-ink focus:ring-4 focus:ring-ink/5 focus:outline-none;
+  @apply w-full rounded-md border border-line-strong bg-surface-2 px-3.5 py-2.5 text-sm text-ink transition
+    placeholder:text-muted/70 focus:border-ink/70 focus:bg-surface-3 focus:outline-none;
 }
 @utility label {
-  @apply mb-1.5 block text-xs font-semibold tracking-wide text-muted;
+  @apply mb-1.5 block font-mono text-[11px] font-medium tracking-[0.12em] text-muted uppercase;
 }
 @utility card {
-  @apply rounded-2xl border border-line bg-surface shadow-card;
+  @apply rounded-lg border border-line bg-surface;
 }
 @utility eyebrow {
-  @apply font-mono text-[11px] font-medium tracking-[0.14em] text-muted uppercase;
+  @apply font-mono text-[11px] font-medium tracking-[0.18em] text-muted uppercase;
 }
-
-/* Ticket "perforation": a dashed line with semicircle notches at both ends. */
+/* Outlined display text, as on the printed tickets */
+/* Fill is transparent but `color` is kept, so the stroke follows text-* colours. */
+@utility text-outline {
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+@utility text-outline-thin {
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px currentColor;
+}
+/* Dashed tear line with semicircle notches; notch colour = page background */
 @utility perforation {
-  @apply relative border-t border-dashed border-line-strong;
+  @apply relative border-t-2 border-dashed border-current/35;
   &::before,
   &::after {
     content: '';
-    @apply absolute top-0 size-5 -translate-y-1/2 rounded-full border border-line bg-bg;
+    @apply absolute top-0 size-6 -translate-y-1/2 rounded-full bg-bg;
   }
-  &::before {
-    left: -0.7rem;
-  }
+  &::before { left: -0.75rem; }
+  &::after { right: -0.75rem; }
+}
+@utility perforation-y {
+  @apply relative border-l-2 border-dashed border-current/35;
+  &::before,
   &::after {
-    right: -0.7rem;
+    content: '';
+    @apply absolute left-0 size-6 -translate-x-1/2 rounded-full bg-bg;
   }
+  &::before { top: -0.75rem; }
+  &::after { bottom: -0.75rem; }
+}
+/* Subtle paper grain for red surfaces */
+@utility grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @media print {
-  .no-print {
-    display: none !important;
-  }
-  body {
-    background: white;
-  }
+  .no-print { display: none !important; }
 }

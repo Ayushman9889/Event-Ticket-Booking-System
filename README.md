@@ -2,22 +2,22 @@
 
 A full-stack event ticketing app. Users browse, search and sort upcoming concerts, conferences, sports and theatre events, then book tickets and keep scannable QR e-tickets. Admins manage the catalogue and seat inventory and follow sales on a box-office dashboard.
 
-The UI is a calm "paper ticket" design: cream and espresso colours, serif headings, perforated ticket-stub cards, and full **light and dark mode**.
+The UI uses a cinematic **"box office noir"** design: cinema-black surfaces, one Netflix-style red, condensed *Bebas Neue* display type, and event cards drawn as **printed tickets**, with barcode stubs, perforated tear lines, notches and outlined poster lettering.
 
 It was built **test-first** (Red → Green → Refactor), and the commit history shows each step.
 
 | | |
 |---|---|
 | **Backend** | Node.js · TypeScript · Express 5 · Prisma ORM · SQLite · Zod · JWT · bcrypt |
-| **Frontend** | React 19 · TypeScript · Vite · Tailwind CSS v4 (CSS-variable design tokens, dark mode) · React Router · TanStack Query · qrcode.react |
+| **Frontend** | React 19 · TypeScript · Vite · Tailwind CSS v4 (CSS-variable design tokens) · React Router · TanStack Query · qrcode.react |
 | **Testing** | Vitest · Supertest · React Testing Library · user-event · v8 coverage |
 | **Tooling** | GitHub Actions CI · Prisma migrations via `db push` · idempotent seed |
 
-**Results:** 196 automated tests. Backend coverage is 99.7% of lines and 92.5% of branches; frontend coverage is 85% of lines. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+**Results:** 195 automated tests. Backend coverage is 99.7% of lines and 92.5% of branches; frontend coverage is about 85% of lines. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ### 🎬 Demo video
 
-**[Watch the 4-minute narrated demo](docs/demo/tickethub-demo.mp4)**. It walks through the user flow, the admin box office and dark mode, then explains the frontend and backend architecture, the concurrency-safe booking logic and the TDD process. A transcript is in [docs/demo/NARRATION.md](docs/demo/NARRATION.md).
+**[Watch the 4-minute narrated demo](docs/demo/tickethub-demo.mp4)**. It walks through the user flow and the admin box office, then explains the frontend and backend architecture, the concurrency-safe booking logic and the TDD process. A transcript is in [docs/demo/NARRATION.md](docs/demo/NARRATION.md). *(The video was recorded with the previous cream theme; the features and architecture are unchanged.)*
 
 ---
 
@@ -59,46 +59,43 @@ It was built **test-first** (Red → Green → Refactor), and the commit history
 - See an overview of all events, past ones included.
 
 **Design & UX**
-- **Light and dark mode** with a toggle. The choice is remembered, defaults to the OS setting, and is applied before the first paint so the page never flashes the wrong theme.
-- A cream, espresso and caramel palette defined as CSS variables. There are no gradients; each category gets a muted, earthy tint.
-- Typography: *Fraunces* (serif headings), *Instrument Sans* (body) and *JetBrains Mono* (ticket codes).
-- Ticket-stub cards with a perforated divider. Responsive on phone, tablet and desktop.
-- Skeleton loaders, empty states and toast notifications.
-- Accessible modals that close on Escape, labelled controls, and visible focus rings.
+- **Box office noir theme:** near-black surfaces (`#0B0B0B`), a single signal red (`#E50914`) and a deeper "ticket paper" red with a subtle grain texture. It is dark-only, by design.
+- **Tickets as UI:** each event card is a printed ticket, with a barcode stub (generated deterministically from the event code), a perforated tear line with notches, poster-style artwork (a category icon over outlined display lettering) and a tear-off price stub. Red and black tickets alternate in the grid, like a printed set.
+- **Netflix-style billboard:** the next bookable event is featured at the top of the dashboard, with **Book now** and **More info**.
+- **E-ticket:** a black ticket with red display type, vertical edge text, a barcode and a QR stub behind a dashed perforation.
+- **Typography:** *Bebas Neue* (condensed display; the last word of each title is outlined), *Inter* (body) and *JetBrains Mono* (ticket codes and labels).
+- Responsive on phone, tablet and desktop.
 
 ## Screenshots
 
-| Login (light) | Login (dark) |
+| Login | Dashboard: featured billboard |
 |---|---|
-| ![Login light](docs/screenshots/01-login-light.png) | ![Login dark](docs/screenshots/12-login-dark.png) |
+| ![Login](docs/screenshots/01-login.png) | ![Dashboard](docs/screenshots/02-dashboard.png) |
 
-| Dashboard (light) | Dashboard (dark) |
+| Ticket grid | Search, sort & filters |
 |---|---|
-| ![Dashboard light](docs/screenshots/02-dashboard-light.png) | ![Dashboard dark](docs/screenshots/13-dashboard-dark.png) |
+| ![Ticket grid](docs/screenshots/03-ticket-grid.png) | ![Search](docs/screenshots/04-search-sort-filters.png) |
 
-| Search, sort & filters | Event details |
+| Event details | Booking dialog |
 |---|---|
-| ![Search](docs/screenshots/03-search-sort-filters.png) | ![Event details](docs/screenshots/04-event-details.png) |
+| ![Event details](docs/screenshots/05-event-details.png) | ![Booking](docs/screenshots/06-booking-dialog.png) |
 
-| Booking dialog | Booking confirmed |
+| Booking confirmed | My bookings |
 |---|---|
-| ![Booking](docs/screenshots/05-booking-dialog.png) | ![Booked](docs/screenshots/06-booking-success.png) |
+| ![Booked](docs/screenshots/07-booking-success.png) | ![My bookings](docs/screenshots/08-my-bookings.png) |
 
-| My bookings | Cancel confirmation |
+| QR e-ticket | Cancel confirmation |
 |---|---|
-| ![My bookings](docs/screenshots/07-my-bookings.png) | ![Cancel](docs/screenshots/09-cancel-confirm.png) |
+| ![E-ticket](docs/screenshots/09-e-ticket.png) | ![Cancel](docs/screenshots/10-cancel-confirm.png) |
 
-| QR e-ticket (light) | QR e-ticket (dark) |
+| Admin box office | Duplicate event code error |
 |---|---|
-| ![E-ticket](docs/screenshots/08-e-ticket.png) | ![E-ticket dark](docs/screenshots/14-e-ticket-dark.png) |
+| ![Admin](docs/screenshots/11-admin-box-office.png) | ![Duplicate](docs/screenshots/12-admin-duplicate-code.png) |
 
-| Box office (light) | Box office (dark) |
-|---|---|
-| ![Admin light](docs/screenshots/10-admin-light.png) | ![Admin dark](docs/screenshots/15-admin-dark.png) |
-
-| Duplicate event code error | Mobile (light / dark) |
-|---|---|
-| ![Duplicate](docs/screenshots/11-admin-duplicate-code.png) | <img src="docs/screenshots/16-mobile-light.png" width="180"> <img src="docs/screenshots/16-mobile-dark.png" width="180"> |
+<p align="center">
+  <img src="docs/screenshots/13-mobile-dashboard.png" alt="Mobile dashboard" width="260">
+  <img src="docs/screenshots/14-mobile-tickets.png" alt="Mobile ticket grid" width="260">
+</p>
 
 ## Getting started
 
@@ -289,7 +286,6 @@ All endpoints except register and login need an `Authorization: Bearer <token>` 
 ├── frontend/
 │   └── src/
 │       ├── lib/                    # API client, formatting, bookability rules, .ics calendar export
-│       ├── theme/                  # ThemeProvider + toggle (light/dark, persisted)
 │       ├── auth/                   # AuthContext (JWT session), route guards
 │       ├── components/             # EventCard, BookingDialog, EventFilters, Modal, admin dialogs…
 │       └── pages/                  # Login, Register, Events, EventDetails, MyBookings, Ticket, Admin
@@ -337,6 +333,7 @@ test: add failing specs for admin stats, event sorting and booking detail ← RE
 feat: add admin sales stats, event sorting and booking detail endpoint    ← GREEN
 test(frontend): add failing specs for theme, e-tickets, event page, ...   ← RED
 feat(frontend): cream & ink redesign with dark mode, e-tickets, ...       ← GREEN
+style(frontend): box office noir theme with printed-ticket UI           ← restyle
 ```
 
 Run `git log --reverse --oneline` to see the full story.
@@ -365,7 +362,7 @@ Run `git log --reverse --oneline` to see the full story.
 - **Boilerplate and implementation:** project scaffolding, Prisma schema, Zod schemas, repositories and services, React components and Tailwind styling.
 - **Debugging:** Claude diagnosed issues such as Tailwind v4 rejecting `@apply` on custom classes (fixed by switching to `@utility`) and a test that compared two different timestamps. It also found a Vitest quirk with rejected mocks inside TanStack Query mutations and worked around it.
 - **Verification:** Claude ran the app in a browser, walked through the booking, cancellation and admin flows, and captured the screenshots in `docs/screenshots` with a headless browser.
-- **Redesign and extra features:** after the first version, I asked Claude to replace the gradient UI with a calmer cream/ink design with light and dark mode, and to add standout features. It built them test-first: admin sales stats, sorting, a booking-detail endpoint, QR e-tickets, an event details page and calendar export.
+- **Redesigns and extra features:** after the first version, I asked Claude to replace the gradient UI with a calmer design and to add standout features. It built them test-first: admin sales stats, sorting, a booking-detail endpoint, QR e-tickets, an event details page and calendar export. I then gave it two printed-ticket samples as references and asked for a dark, Netflix-style theme with red accents. It turned them into the current "box office noir" design, with ticket-shaped cards, barcode stubs and outlined poster type.
 - **Documentation:** a first draft of this README and the generated test report.
 
 Every commit made with AI help has a `Co-authored-by` trailer, and the full chat history is in [`prompts/`](prompts/).

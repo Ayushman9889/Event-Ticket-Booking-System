@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, CalendarDays, CircleAlert, Clock, MapPin, Ticket } from 'lucide-react';
+import { ArrowLeft, CircleAlert, Ticket } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { Barcode } from '../components/Barcode';
 import { BookingDialog } from '../components/BookingDialog';
 import { CategoryArt, CategoryPill } from '../components/CategoryArt';
 import { EmptyState } from '../components/EmptyState';
@@ -11,11 +12,11 @@ import { FullPageSpinner } from '../components/Spinner';
 import { api } from '../lib/api';
 import { errorMessage } from '../lib/errors';
 import { getBookability } from '../lib/eventStatus';
-import { formatDateTime, formatPrice, formatTime } from '../lib/format';
+import { formatPrice, formatTime, splitTitle } from '../lib/format';
 
 const blockerLabel = { 'sold-out': 'Sold out', started: 'Event started' } as const;
 
-/** Countdown text like "in 3 days" / "in 5 hours". */
+/** Countdown text like "Starts in 3 days". */
 function startsIn(iso: string): string | null {
   const ms = new Date(iso).getTime() - Date.now();
   if (ms <= 0) return null;
@@ -38,6 +39,8 @@ export function EventDetailsPage() {
   const e = event.data;
   const { canBook, reason } = getBookability(e);
   const countdown = startsIn(e.startsAt);
+  const [lead, last] = splitTitle(e.name);
+  const date = new Date(e.startsAt).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
   return (
     <div className="space-y-8">
@@ -45,48 +48,67 @@ export function EventDetailsPage() {
         <ArrowLeft className="size-4" /> All events
       </Link>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
         <article>
-          <CategoryArt category={e.category} className="h-56 rounded-3xl sm:h-72" iconClass="size-48" />
-          <div className="mt-8 flex flex-wrap items-center gap-2">
-            <CategoryPill category={e.category} />
-            <span className="rounded-full border border-line-strong px-2.5 py-1 font-mono text-xs text-muted">{e.code}</span>
-            {countdown && <span className="text-sm text-muted">· {countdown}</span>}
+          <div className="grain relative h-64 overflow-hidden rounded-xl bg-ticket-red sm:h-80">
+            <CategoryArt category={e.category} tone="red" className="absolute inset-0" iconClass="size-64" />
+            <div className="absolute top-5 left-6">
+              <CategoryPill category={e.category} tone="red" />
+            </div>
+            {countdown && (
+              <div className="absolute bottom-5 left-6 font-display text-3xl text-white">
+                {countdown}
+              </div>
+            )}
           </div>
-          <h1 className="mt-4 text-4xl leading-tight font-medium sm:text-5xl">{e.name}</h1>
+
+          <div className="mt-8 flex items-center gap-3">
+            <span className="rounded-sm border border-line-strong px-2 py-1 font-mono text-[11px] tracking-widest text-muted">{e.code}</span>
+          </div>
+          <h1 className="mt-3 text-7xl sm:text-8xl">
+            {lead}
+            {last && (
+              <>
+                {' '}
+                <span className="text-outline text-red">{last}</span>
+              </>
+            )}
+          </h1>
           {e.description && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft">{e.description}</p>}
 
-          <dl className="mt-8 grid gap-4 sm:grid-cols-3">
+          <dl className="mt-10 grid border-y border-line sm:grid-cols-3">
             {[
-              { icon: CalendarDays, label: 'Date', value: formatDateTime(e.startsAt).split(',').slice(0, 3).join(',') },
-              { icon: Clock, label: 'Time', value: formatTime(e.startsAt) },
-              { icon: MapPin, label: 'Venue', value: e.venue },
-            ].map(({ icon: Icon, label, value }) => (
-              <div key={label} className="rounded-2xl bg-surface-2 p-4">
-                <dt className="eyebrow flex items-center gap-1.5">
-                  <Icon className="size-3.5" /> {label}
-                </dt>
-                <dd className="mt-1.5 font-medium">{value}</dd>
+              { label: 'Date', value: date },
+              { label: 'Doors', value: formatTime(e.startsAt) },
+              { label: 'Venue', value: e.venue },
+            ].map(({ label, value }, i) => (
+              <div key={label} className={`py-5 sm:px-5 ${i > 0 ? 'border-t border-line sm:border-t-0 sm:border-l' : 'sm:pl-0'}`}>
+                <dt className="eyebrow">{label}</dt>
+                <dd className="mt-1.5 font-display text-3xl leading-none">{value}</dd>
               </div>
             ))}
           </dl>
         </article>
 
+        {/* Purchase ticket */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="card">
+          <div className="rounded-lg border border-line bg-surface">
+            <div className="px-6 pt-5 pb-4">
+              <Barcode value={e.code} className="h-10 w-full text-ink/80" />
+            </div>
+            <div className="perforation text-muted" />
             <div className="p-6">
-              <div className="eyebrow">Tickets from</div>
-              <div className="mt-1 font-serif text-4xl font-medium">{formatPrice(e.price)}</div>
+              <div className="eyebrow">Admit one</div>
+              <div className="mt-1 font-display text-6xl leading-none">{formatPrice(e.price)}</div>
               <div className="mt-3">
                 <SeatsBadge seats={e.seatsAvailable} />
               </div>
-            </div>
-            <div className="perforation" />
-            <div className="space-y-3 p-6">
-              <button type="button" className="btn-primary h-12 w-full" disabled={!canBook} onClick={() => setBooking(true)}>
-                <Ticket className="size-4" /> {reason ? blockerLabel[reason] : 'Book now'}
+              <button type="button" className="btn-primary mt-6 h-12 w-full text-base" disabled={!canBook} onClick={() => setBooking(true)}>
+                <Ticket className="size-5" /> {reason ? blockerLabel[reason] : 'Book now'}
               </button>
-              <ShareActions event={e} />
+              <div className="mt-3">
+                <ShareActions event={e} />
+              </div>
             </div>
           </div>
         </aside>

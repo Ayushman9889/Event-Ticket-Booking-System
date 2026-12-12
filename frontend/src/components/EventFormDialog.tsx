@@ -67,7 +67,7 @@ export function EventFormDialog({ event, onClose }: EventFormDialogProps) {
         {label}
       </label>
       {input}
-      {errors[key] && <p className="mt-1 text-xs text-danger">{errors[key]}</p>}
+      {errors[key] && <p className="mt-1 text-xs text-red">{errors[key]}</p>}
     </div>
   );
 

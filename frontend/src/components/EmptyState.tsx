@@ -13,11 +13,9 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center rounded-3xl border border-dashed border-line-strong px-6 py-16 text-center">
-      <div className="grid size-14 place-items-center rounded-full bg-surface-2 text-muted">
-        <Icon className="size-6" strokeWidth={1.5} />
-      </div>
-      <h3 className="mt-5 text-2xl font-medium">{title}</h3>
+    <div className="flex flex-col items-center rounded-lg border border-dashed border-line-strong px-6 py-16 text-center">
+      <Icon className="size-10 text-red" strokeWidth={1.25} />
+      <h3 className="mt-5 text-4xl">{title}</h3>
       {description && <p className="mt-2 max-w-sm text-sm text-muted">{description}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>

@@ -39,12 +39,12 @@ export function BookingDialog({ event, onClose }: BookingDialogProps) {
 
   return (
     <Modal title="Book tickets" onClose={onClose}>
-      <div className="rounded-2xl bg-surface-2 p-4">
-        <p className="font-serif text-lg font-medium">{event.name}</p>
-        <p className="mt-1 flex items-center gap-2 text-sm text-muted">
+      <div className="grain rounded-md bg-ticket-red p-4 text-white">
+        <p className="font-display text-3xl leading-none">{event.name}</p>
+        <p className="mt-2 flex items-center gap-2 font-mono text-xs text-white/85">
           <MapPin className="size-3.5" /> {event.venue}
         </p>
-        <p className="mt-0.5 flex items-center gap-2 text-sm text-muted">
+        <p className="mt-1 flex items-center gap-2 font-mono text-xs text-white/85">
           <CalendarDays className="size-3.5" /> {formatDateTime(event.startsAt)}
         </p>
       </div>
@@ -77,7 +77,7 @@ export function BookingDialog({ event, onClose }: BookingDialogProps) {
             max={max}
             value={tickets}
             onChange={(e) => setTickets(clamp(Number(e.target.value)))}
-            className="input w-20 text-center font-serif text-xl"
+            className="input w-20 text-center font-display text-3xl leading-none"
           />
           <button
             type="button"
@@ -91,12 +91,12 @@ export function BookingDialog({ event, onClose }: BookingDialogProps) {
           <span className="text-sm text-muted">of {max} available</span>
         </div>
 
-        <div className="perforation mt-6 mb-4" />
+        <div className="perforation mt-6 mb-4 text-muted" />
         <div className="flex items-baseline justify-between">
-          <span className="text-sm text-muted">
+          <span className="font-mono text-xs text-muted">
             {tickets} × {formatPrice(event.price)}
           </span>
-          <span className="font-serif text-3xl font-medium" data-testid="booking-total">
+          <span className="font-display text-5xl leading-none text-red" data-testid="booking-total">
             {formatPrice(tickets * event.price)}
           </span>
         </div>

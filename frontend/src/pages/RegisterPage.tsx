@@ -44,7 +44,7 @@ export function RegisterPage() {
         onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
       />
       {errors[key] ? (
-        <p className="mt-1 text-xs text-danger">{errors[key]}</p>
+        <p className="mt-1 text-xs text-red">{errors[key]}</p>
       ) : (
         hint && <p className="mt-1 text-xs text-muted">{hint}</p>
       )}
@@ -66,7 +66,7 @@ export function RegisterPage() {
       </form>
       <p className="mt-6 text-center text-sm text-muted">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+        <Link to="/login" className="font-semibold text-ink hover:text-red hover:underline">
           Sign in
         </Link>
       </p>

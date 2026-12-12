@@ -1,54 +1,60 @@
 import { Drama, Hammer, Laugh, Music, PartyPopper, Presentation, Ticket, Trophy, type LucideIcon } from 'lucide-react';
-import type { CSSProperties } from 'react';
 import type { Category } from '../types';
 
-/**
- * Each category gets a muted, earthy hue. It is blended with the current
- * surface colour (color-mix), so the same tint works in light and dark mode.
- */
-export const categoryStyles: Record<Category, { hue: string; icon: LucideIcon; label: string }> = {
-  concert: { hue: '#9b7a4c', icon: Music, label: 'Concert' },
-  conference: { hue: '#62705d', icon: Presentation, label: 'Conference' },
-  sports: { hue: '#557a4c', icon: Trophy, label: 'Sports' },
-  theatre: { hue: '#9c5f49', icon: Drama, label: 'Theatre' },
-  comedy: { hue: '#b48a2c', icon: Laugh, label: 'Comedy' },
-  festival: { hue: '#a7704f', icon: PartyPopper, label: 'Festival' },
-  workshop: { hue: '#6f6655', icon: Hammer, label: 'Workshop' },
-  other: { hue: '#7d7669', icon: Ticket, label: 'Other' },
+export const categoryStyles: Record<Category, { icon: LucideIcon; label: string }> = {
+  concert: { icon: Music, label: 'Concert' },
+  conference: { icon: Presentation, label: 'Conference' },
+  sports: { icon: Trophy, label: 'Sports' },
+  theatre: { icon: Drama, label: 'Theatre' },
+  comedy: { icon: Laugh, label: 'Comedy' },
+  festival: { icon: PartyPopper, label: 'Festival' },
+  workshop: { icon: Hammer, label: 'Workshop' },
+  other: { icon: Ticket, label: 'Other' },
 };
 
 export const categoryStyle = (category: string) => categoryStyles[category as Category] ?? categoryStyles.other;
 
-/** CSS variables for a category tint; use with the `tint-*` classes below. */
-export const tintVars = (category: string) => ({ '--tint': categoryStyle(category).hue }) as CSSProperties;
+export type TicketTone = 'red' | 'black';
 
-/** Tinted panel with the category icon. */
-export function CategoryArt({ category, className = '', iconClass = 'size-24' }: { category: string; className?: string; iconClass?: string }) {
-  const { icon: Icon } = categoryStyle(category);
+/**
+ * Poster-style artwork for a ticket: the category name set huge in outlined
+ * display type, with a large line-art icon on top (like the printed samples).
+ */
+export function CategoryArt({
+  category,
+  tone = 'black',
+  className = '',
+  iconClass = 'size-28',
+}: {
+  category: string;
+  tone?: TicketTone;
+  className?: string;
+  iconClass?: string;
+}) {
+  const { icon: Icon, label } = categoryStyle(category);
+  const word = tone === 'red' ? 'text-black/30' : 'text-red/25';
+  const icon = tone === 'red' ? 'text-black/80' : 'text-red';
   return (
-    <div
-      aria-hidden="true"
-      style={tintVars(category)}
-      className={`relative overflow-hidden bg-[color-mix(in_oklab,var(--tint)_16%,var(--surface))] ${className}`}
-    >
-      <div className="absolute inset-0 opacity-[0.35] [background-image:radial-gradient(color-mix(in_oklab,var(--tint)_45%,transparent)_1px,transparent_1px)] [background-size:14px_14px]" />
-      <Icon
-        className={`absolute -right-3 -bottom-4 rotate-[-10deg] text-[color-mix(in_oklab,var(--tint)_55%,var(--surface))] ${iconClass}`}
-        strokeWidth={1.25}
-      />
+    <div aria-hidden="true" className={`overflow-hidden ${className.includes('absolute') ? '' : 'relative'} ${className}`}>
+      <span className={`text-outline-thin absolute -bottom-4 -left-1 font-display text-[7.5rem] leading-none whitespace-nowrap ${word}`}>
+        {label}
+        {label}
+      </span>
+      <Icon className={`absolute top-1/2 right-4 -translate-y-1/2 rotate-[-8deg] ${icon} ${iconClass}`} strokeWidth={1} />
     </div>
   );
 }
 
-/** Small pill with the category name in its tint. */
-export function CategoryPill({ category }: { category: string }) {
+/** Small mono label with the category icon. */
+export function CategoryPill({ category, tone = 'black' }: { category: string; tone?: TicketTone }) {
   const { label, icon: Icon } = categoryStyle(category);
   return (
     <span
-      style={tintVars(category)}
-      className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--tint)_18%,var(--surface))] px-2.5 py-1 text-xs font-semibold text-[color-mix(in_oklab,var(--tint)_75%,var(--ink))]"
+      className={`inline-flex items-center gap-1.5 rounded-sm px-2 py-1 font-mono text-[10px] font-bold tracking-[0.14em] uppercase ${
+        tone === 'red' ? 'bg-black/80 text-white' : 'bg-red text-white'
+      }`}
     >
-      <Icon className="size-3.5" /> {label}
+      <Icon className="size-3" /> {label}
     </span>
   );
 }
