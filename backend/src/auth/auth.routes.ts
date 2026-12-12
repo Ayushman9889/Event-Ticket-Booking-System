@@ -16,8 +16,7 @@ export function authRoutes(auth: AuthService): Router {
   });
 
   router.get('/me', authenticate(auth), async (req, res) => {
-    const token = req.headers.authorization!.split(' ')[1]!;
-    res.json({ user: await auth.authenticate(token) });
+    res.json({ user: await auth.getProfile(req.user!.id) });
   });
 
   return router;

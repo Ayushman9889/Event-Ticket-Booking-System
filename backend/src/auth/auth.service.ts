@@ -41,7 +41,13 @@ export class AuthService {
   /** Resolves a bearer token to a live user, or throws 401. */
   async authenticate(token: string): Promise<PublicUser> {
     const principal = this.tokens.verify(token);
-    const user = principal && (await this.users.findById(principal.id));
+    if (!principal) throw new UnauthorizedError('Invalid or expired token');
+    return this.getProfile(principal.id);
+  }
+
+  /** Loads the public profile of an authenticated user. */
+  async getProfile(userId: string): Promise<PublicUser> {
+    const user = await this.users.findById(userId);
     if (!user) throw new UnauthorizedError('Invalid or expired token');
     return toPublicUser(user);
   }
