@@ -15,6 +15,10 @@ It was built **test-first** (Red → Green → Refactor), and the commit history
 
 **Results:** 196 automated tests. Backend coverage is 99.7% of lines and 92.5% of branches; frontend coverage is 85% of lines. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
+### 🎬 Demo video
+
+**[Watch the 4-minute narrated demo](docs/demo/tickethub-demo.mp4)**. It walks through the user flow, the admin box office and dark mode, then explains the frontend and backend architecture, the concurrency-safe booking logic and the TDD process. A transcript is in [docs/demo/NARRATION.md](docs/demo/NARRATION.md).
+
 ---
 
 ## Table of contents
