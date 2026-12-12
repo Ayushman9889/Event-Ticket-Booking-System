@@ -2,14 +2,16 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import { authRoutes } from './auth/auth.routes';
 import { env } from './config/env';
+import { buildContainer, type Container } from './container';
 import { errorHandler, notFoundHandler } from './middleware/error-handler';
 
 /**
  * Builds the Express application. Kept separate from `server.ts` so tests
  * can exercise the app with supertest without opening a port.
  */
-export function createApp(): Express {
+export function createApp(container: Container = buildContainer()): Express {
   const app = express();
 
   app.use(helmet());
@@ -20,6 +22,8 @@ export function createApp(): Express {
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+
+  app.use('/api/auth', authRoutes(container.authService));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
