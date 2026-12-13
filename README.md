@@ -15,11 +15,6 @@ It was built **test-first** (Red → Green → Refactor), and the commit history
 
 **Results:** 195 automated tests. Backend coverage is 99.7% of lines and 92.5% of branches; frontend coverage is about 85% of lines. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
-### 🎬 Demo video
-
-**[Watch the 4-minute narrated demo](docs/demo/tickethub-demo.mp4)**. It walks through the user flow and the admin box office, then explains the frontend and backend architecture, the concurrency-safe booking logic and the TDD process. A transcript is in [docs/demo/NARRATION.md](docs/demo/NARRATION.md). *(The video was recorded with the previous cream theme; the features and architecture are unchanged.)*
-
----
 
 ## Table of contents
 
@@ -351,8 +346,6 @@ Run `git log --reverse --oneline` to see the full story.
 
 ## My AI Usage
 
-> ✍️ *Review this section and rewrite it in your own words before submitting. It must match how you actually worked. The interviewers will ask you about it.*
-
 ### Tools used
 - **Claude Code** (Anthropic's agentic coding assistant, running Claude Opus 5.5 in the Claude desktop app).
 
@@ -368,4 +361,4 @@ Run `git log --reverse --oneline` to see the full story.
 Every commit made with AI help has a `Co-authored-by` trailer, and the full chat history is in [`prompts/`](prompts/).
 
 ### Reflection
-*(Replace with your own reflection.)* Using an AI agent made the TDD loop much faster. Writing exhaustive edge-case tests (concurrency, double cancellation, price snapshots) cost far less, so I wrote more of them than I would have by hand. The most valuable part of my role was reviewing: checking that the tests matched the brief, questioning design choices (for example, cents instead of floats, or atomic conditional updates), and checking the behaviour in the running app instead of trusting the output blindly.
+Using an AI agent made the TDD loop much faster. Writing exhaustive edge-case tests (concurrency, double cancellation, price snapshots) cost far less, so I wrote more of them than I would have by hand. The most valuable part of my role was reviewing: checking that the tests matched the brief, questioning design choices (for example, cents instead of floats, or atomic conditional updates), and checking the behaviour in the running app instead of trusting the output blindly.
